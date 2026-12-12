@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "source": "Pedoman Standar Diet Diabetes Mellitus Golongan I-VIII (PERKENI 2021 / Kemenkes RI)",
+    "slots": ["Sarapan", "Selingan Pagi", "Makan Siang", "Selingan Sore", "Makan Malam"]
+  },
+  "tiers": [
+    {
+      "kcal": 1100,
+      "group_code": "Diet DM I (1100 kkal)",
+      "totals": {"Karbohidrat": 2.5, "Protein Hewani": 2.0, "Protein Nabati": 2.0, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 0.0, "Minyak": 3.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 0.5, "Protein Hewani": 1.0, "Protein Nabati": 0.0, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 1.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 1.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 1300,
+      "group_code": "Diet DM II (1300 kkal)",
+      "totals": {"Karbohidrat": 3.0, "Protein Hewani": 2.0, "Protein Nabati": 2.0, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.0, "Minyak": 3.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.0, "Protein Hewani": 1.0, "Protein Nabati": 0.0, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.5, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 1.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 1.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 1500,
+      "group_code": "Diet DM III (1500 kkal)",
+      "totals": {"Karbohidrat": 4.0, "Protein Hewani": 2.0, "Protein Nabati": 2.5, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.0, "Minyak": 3.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.0, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.5, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 1.5, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 1.5, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 1700,
+      "group_code": "Diet DM IV (1700 kkal)",
+      "totals": {"Karbohidrat": 5.0, "Protein Hewani": 2.0, "Protein Nabati": 2.5, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.0, "Minyak": 3.5},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.0, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.5, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 2.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.5},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 1.5, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 1900,
+      "group_code": "Diet DM V (1900 kkal)",
+      "totals": {"Karbohidrat": 5.5, "Protein Hewani": 2.5, "Protein Nabati": 3.0, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.0, "Minyak": 4.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.5, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.5, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.0},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 2.0, "Protein Hewani": 1.0, "Protein Nabati": 1.5, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.5},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 1.5, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 2100,
+      "group_code": "Diet DM VI (2100 kkal)",
+      "totals": {"Karbohidrat": 6.5, "Protein Hewani": 2.5, "Protein Nabati": 3.0, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.0, "Minyak": 4.5},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.5, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 0.5, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 2.5, "Protein Hewani": 1.0, "Protein Nabati": 1.5, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.5},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.0, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 2.0, "Protein Hewani": 0.5, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 2300,
+      "group_code": "Diet DM VII (2300 kkal)",
+      "totals": {"Karbohidrat": 7.0, "Protein Hewani": 3.0, "Protein Nabati": 3.0, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 1.5, "Minyak": 5.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 1.5, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 1.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 2.5, "Protein Hewani": 1.0, "Protein Nabati": 1.5, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 2.0},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.5, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 2.0, "Protein Hewani": 1.0, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    },
+    {
+      "kcal": 2500,
+      "group_code": "Diet DM VIII (2500 kkal)",
+      "totals": {"Karbohidrat": 7.5, "Protein Hewani": 3.5, "Protein Nabati": 3.5, "Sayuran A": 2.0, "Sayuran B": 2.0, "Buah": 4.0, "Susu": 2.0, "Minyak": 5.0},
+      "slots": [
+        {"Waktu Makan": "Sarapan", "Karbohidrat": 2.0, "Protein Hewani": 1.0, "Protein Nabati": 0.5, "Sayuran A": 1.0, "Sayuran B": 0.0, "Buah": 0.0, "Susu": 1.0, "Minyak": 1.0},
+        {"Waktu Makan": "Selingan Pagi", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.5, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Siang", "Karbohidrat": 2.5, "Protein Hewani": 1.5, "Protein Nabati": 1.5, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 2.0},
+        {"Waktu Makan": "Selingan Sore", "Karbohidrat": 0.5, "Protein Hewani": 0.0, "Protein Nabati": 0.0, "Sayuran A": 0.0, "Sayuran B": 0.0, "Buah": 1.0, "Susu": 1.0, "Minyak": 0.5},
+        {"Waktu Makan": "Makan Malam", "Karbohidrat": 2.0, "Protein Hewani": 1.0, "Protein Nabati": 1.0, "Sayuran A": 0.5, "Sayuran B": 1.0, "Buah": 1.0, "Susu": 0.0, "Minyak": 1.0}
+      ]
+    }
+  ]
+}

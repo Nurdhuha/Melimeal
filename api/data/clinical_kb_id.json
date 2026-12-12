@@ -1,0 +1,72 @@
+[
+  {
+    "id": "kb-prinsip-3j",
+    "topic": "Prinsip 3J Diet Diabetes (Jadwal, Jumlah, Jenis)",
+    "keywords": ["jadwal", "jumlah", "jenis", "3j", "pola makan", "berapa kali", "frekuensi", "selingan", "teratur"],
+    "citation": "PERKENI (2021/2024) - Pedoman Pengelolaan dan Pencegahan DM Tipe 2 Dewasa di Indonesia",
+    "content": "Pasien diabetes dianjurkan menerapkan prinsip 3J: Jadwal makan teratur (3 kali makan utama + 2 kali selingan dengan interval ±3 jam), Jumlah kalori sesuai kebutuhan individu berbasis Berat Badan Ideal (BBI), serta Jenis makanan berindeks glikemik rendah-sedang dan tinggi serat (20–35 g/hari)."
+  },
+  {
+    "id": "kb-karbohidrat-nasi",
+    "topic": "Pemilihan Karbohidrat, Nasi Merah vs Nasi Putih & Porsi",
+    "keywords": ["nasi", "nasi merah", "nasi putih", "karbohidrat", "karbo", "porsi", "takaran", "kentang", "ubi", "oatmeal", "roti"],
+    "citation": "PERKENI (2021) & Tabel Indeks Glikemik Pangan Universitas Sydney / TKPI Kemenkes RI",
+    "content": "Karbohidrat tetap menjadi sumber energi utama (45–60% kalori harian, minimal 130 g/hari). Nasi merah (IG ±50–55) atau campuran nasi shirataki, oatmeal (IG ±55), dan ubi jalar kukus (IG ±44–54) menghasilkan lonjakan glukosa lebih landai dibanding nasi putih hangat (IG ±72). Satu satuan penukar karbohidrat setara ±100 g nasi (3/4 gelas) atau 45 g oat kering (±40 g karbohidrat, ±175 kkal)."
+  },
+  {
+    "id": "kb-gi-gl",
+    "topic": "Indeks Glikemik (GI) dan Beban Glikemik (GL)",
+    "keywords": ["indeks glikemik", "glycemic index", "gi", "beban glikemik", "glycemic load", "gl", "gula darah", "lonjakan"],
+    "citation": "ADA Standards of Care in Diabetes (2024) & International Tables of Glycemic Index",
+    "content": "Indeks Glikemik (GI) menilai kecepatan makanan menaikkan glukosa darah (Rendah <=55, Sedang 56–69, Tinggi >=70). Beban Glikemik (GL = GI × karbohidrat neto / 100) memperhitungkan porsi aktual (Rendah <=10, Sedang 11–19, Tinggi >=20 per porsi/makan). Mengombinasikan karbohidrat dengan serat sayur dan protein tanpa lemak menurunkan respons glikemik total."
+  },
+  {
+    "id": "kb-buah",
+    "topic": "Konsumsi Buah Aman untuk Diabetes",
+    "keywords": ["buah", "durian", "mangga", "rambutan", "sawo", "apel", "pepaya", "jeruk", "jambu", "alpukat", "pisang", "jus"],
+    "citation": "PERKENI (2021) & Kemenkes RI - Panduan Gizi Seimbang Diabetes",
+    "content": "Pilih buah utuh berserat tinggi dengan GI rendah-sedang seperti apel dengan kulit, pir, jambu biji, jeruk, pepaya, stroberi, buah naga, atau alpukat sesuai satuan penukar (1 penukar buah ≈ 50 kkal, 12 g karbohidrat). Hindari jus buah kemasan/berpemanis dan batasi buah padat gula/tinggi kalori seperti durian, nangka manis, sawo, dan mangga matang berlebih."
+  },
+  {
+    "id": "kb-hipoglikemia",
+    "topic": "Pencegahan dan Penanganan Hipoglikemia (Aturan 15-15)",
+    "keywords": ["hipoglikemia", "drop", "gemetar", "keringat dingin", "lemas", "pusing", "insulin", "glimepiride", "sulfonylurea", "telat makan"],
+    "citation": "PERKENI (2021) & ADA Standards of Care - Hypoglycemia 15-15 Rule",
+    "content": "Jika menggunakan insulin atau sulfonilurea (mis. glimepirid, glibenklamid), jangan melewatkan jadwal makan atau selingan karena berisiko hipoglikemia (<70 mg/dL). Bila gula darah <70 mg/dL, terapkan Aturan 15-15: konsumsi 15 g karbohidrat kerja cepat (mis. 1 sdm madu/gula larut dalam air atau 120 ml jus manis), cek ulang gula darah setelah 15 menit, ulangi bila masih <70 mg/dL, lalu lanjutkan makanan kecil berkarbohidrat kompleks."
+  },
+  {
+    "id": "kb-hipertensi-dash",
+    "topic": "Diabetes dengan Hipertensi (Prinsip DASH & Pembatasan Natrium)",
+    "keywords": ["hipertensi", "darah tinggi", "tensi", "garam", "natrium", "sodium", "kecap", "asin", "dash"],
+    "citation": "ADA Standards of Care & PERKENI - Komorbid Hipertensi",
+    "content": "Pada pasien diabetes dengan hipertensi, asupan natrium dibatasi maksimal 1.500–2.000 mg/hari (±1/2–3/4 sdt garam total termasuk kecap/bumbu instan). Terapkan pola DASH: perbanyak sayuran segar, kacang/biji tawar, ikan panggang/kukus, serta hindari makanan kaleng, ikan asin, sosis, dan bumbu penyedap tinggi natrium."
+  },
+  {
+    "id": "kb-dislipidemia-cvd",
+    "topic": "Diabetes dengan Kolesterol Tinggi / Penyakit Jantung",
+    "keywords": ["kolesterol", "lemak", "jantung", "trigliserida", "ldl", "gorengan", "santan", "daging merah", "jeroan"],
+    "citation": "PERKENI & AHA/ADA Cardiovascular Risk Management",
+    "content": "Batasi lemak jenuh <7% total kalori dan kolesterol makanan <200 mg/hari. Hindari jeroan, kulit unggas, santan kental, mentega, dan gorengan berulang. Prioritaskan sumber lemak tak jenuh (ikan kembung/salmon/tuna, alpukat, minyak zaitun/kanola) serta tingkatkan serat larut air (oatmeal, kacang-kacangan, apel) untuk membantu menurunkan LDL."
+  },
+  {
+    "id": "kb-ginjal-ckd",
+    "topic": "Diabetes dengan Gangguan Ginjal (Nefropati Diabetik / CKD)",
+    "keywords": ["ginjal", "ckd", "kreatinin", "egfr", "protein", "albumin", "bengkak", "kalium", "fosfor"],
+    "citation": "KDIGO Diabetes in CKD Guideline (2022) & PERKENI",
+    "content": "Pada gangguan ginjal kronis non-dialisis, asupan protein dibatasi sekitar 0,8 g/kg Berat Badan Ideal per hari untuk mengurangi beban filtrasi glomerulus, dengan natrium <2.000 mg/hari. Hindari suplemen tinggi protein dan konsultasikan kadar kalium serta fosfor laboratorium (eGFR, kalium serum) bersama dokter penyakit dalam/nefrologi dan ahli gizi."
+  },
+  {
+    "id": "kb-hba1c-target",
+    "topic": "Target Kendali Glikemik (HbA1c, GDP, GD2PP)",
+    "keywords": ["hba1c", "a1c", "gdp", "puasa", "gd2pp", "setelah makan", "target", "normal", "kadar gula"],
+    "citation": "PERKENI (2021/2024) - Kriteria Pengendalian DM",
+    "content": "Target umum kendali glikemik dewasa tidak hamil menurut PERKENI adalah HbA1c <7,0%, Gula Darah Puasa (GDP) 80–130 mg/dL, dan Gula Darah 2 Jam Postprandial (GD2PP) <180 mg/dL (target dapat disesuaikan secara individual berdasarkan usia, lama DM, dan risiko hipoglikemia)."
+  },
+  {
+    "id": "kb-red-flags",
+    "topic": "Tanda Bahaya Metabolik yang Memerlukan Penanganan Darurat",
+    "keywords": ["pingsan", "sesak", "muntah", "keton", "sangat tinggi", "300", "400", "500", "koma", "darurat", "igd"],
+    "citation": "PERKENI & ADA Hyperglycemic Crises Protocol",
+    "content": "Segera cari pertolongan medis/IGD bila mengalami glukosa darah >250–300 mg/dL disertai mual/muntah hebat, napas cepat berbau aseton, nyeri perut, atau penurunan kesadaran (curiga Ketoasidosis Diabetik / HHS), maupun hipoglikemia berat (<54 mg/dL atau tidak mampu menelan dengan aman)."
+  }
+]

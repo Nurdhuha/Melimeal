@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "source": "Daftar Bahan Makanan Penukar (DBMP) - Kemenkes RI / PERSAGI / PERKENI 2021",
+    "unit": "1 Satuan Penukar (P)"
+  },
+  "groups": {
+    "karbohidrat": {
+      "label": "Karbohidrat",
+      "kcal": 175,
+      "carbs_g": 40,
+      "protein_g": 4,
+      "fat_g": 0,
+      "example_urt": "100 g nasi putih/merah (3/4 gelas) atau 45 g oatmeal"
+    },
+    "protein_hewani": {
+      "label": "Protein Hewani",
+      "kcal": 62.5,
+      "carbs_g": 0,
+      "protein_g": 7,
+      "fat_g": 3.5,
+      "example_urt": "40 g daging ayam tanpa kulit / 40 g ikan segar / 1 butir telur ayam"
+    },
+    "protein_nabati": {
+      "label": "Protein Nabati",
+      "kcal": 75,
+      "carbs_g": 7,
+      "protein_g": 5,
+      "fat_g": 3,
+      "example_urt": "50 g tempe (2 potong sedang) atau 110 g tahu (1 potong besar)"
+    },
+    "sayuran_a": {
+      "label": "Sayuran A",
+      "kcal": 5,
+      "carbs_g": 1,
+      "protein_g": 0.5,
+      "fat_g": 0,
+      "example_urt": "100 g ketimun, selada, tomat, atau oyong (kalori sangat minimal)"
+    },
+    "sayuran_b": {
+      "label": "Sayuran B",
+      "kcal": 25,
+      "carbs_g": 5,
+      "protein_g": 1,
+      "fat_g": 0,
+      "example_urt": "100 g bayam, kangkung, brokoli, buncis, atau wortel (1 gelas matang)"
+    },
+    "buah": {
+      "label": "Buah",
+      "kcal": 50,
+      "carbs_g": 12,
+      "protein_g": 0,
+      "fat_g": 0,
+      "example_urt": "85 g apel, 110 g pepaya, 110 g jeruk, atau 100 g jambu biji"
+    },
+    "susu": {
+      "label": "Susu",
+      "kcal": 100,
+      "carbs_g": 10,
+      "protein_g": 7,
+      "fat_g": 3.5,
+      "example_urt": "200 ml susu rendah lemak/skim atau 200 ml susu kedelai tawar"
+    },
+    "minyak": {
+      "label": "Minyak",
+      "kcal": 50,
+      "carbs_g": 0,
+      "protein_g": 0,
+      "fat_g": 5,
+      "example_urt": "5 g minyak goreng/zaitun (1 sdt) atau 15 g alpukat"
+    }
+  }
+}

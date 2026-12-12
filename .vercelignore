@@ -1,0 +1,33 @@
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+.neon
+.vercel
+neon.ts
+.agents/
+.github/
+skills-lock.json
+render.yaml
+
+# Python dev/test caches
+api/.venv/
+api/*.db
+.pytest_cache/
+.ruff_cache/
+api/.pytest_cache/
+api/.ruff_cache/
+api/tests/
+api/Dockerfile
+api/.dockerignore
+**/__pycache__/
+**/*.pyc
+
+# Node / Next.js artifacts
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+web/coverage/
+**/*.tsbuildinfo
+npm-debug.log*
