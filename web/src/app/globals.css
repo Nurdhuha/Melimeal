@@ -23,8 +23,8 @@
   --surface: #141414;
   --surface-subtle: #1b1b19;
   --ink: #f3f2ee;
-  --ink-muted: #9e9c94;
-  --border: #252522;
+  --ink-muted: #a19f97;
+  --border: #262623;
   --accent: #14b8a6;
   --accent-hover: #2dd4bf;
   --accent-ink: #041d1a;
@@ -49,6 +49,42 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tactile calibrated range slider */
+input[type="range"].melimeal-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border);
+  cursor: pointer;
+}
+
+input[type="range"].melimeal-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 120ms ease-out;
+}
+
+input[type="range"].melimeal-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].melimeal-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 @keyframes dialog-content-show {

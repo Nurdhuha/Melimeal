@@ -56,18 +56,25 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+let pendingGuestPromise: Promise<UserDTO> | null = null;
+
 export const api = {
-  register: (payload: {
-    username: string;
-    email: string;
-    full_name: string;
-    password: string;
-  }) => request<UserDTO>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
+  ensureGuest: (): Promise<UserDTO> => {
+    if (!pendingGuestPromise) {
+      pendingGuestPromise = request<UserDTO>("/auth/guest", { method: "POST" }).finally(() => {
+        pendingGuestPromise = null;
+      });
+    }
+    return pendingGuestPromise;
+  },
 
-  login: (payload: { username_or_email: string; password: string }) =>
-    request<UserDTO>("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  resetGuest: () => request<UserDTO>("/auth/guest/reset", { method: "POST" }),
 
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  updateDisplayName: (full_name: string) =>
+    request<UserDTO>("/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify({ full_name }),
+    }),
 
   me: () => request<UserDTO>("/auth/me"),
 

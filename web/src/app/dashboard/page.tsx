@@ -3,62 +3,69 @@
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   ChevronDown,
   ChevronUp,
   Info,
   Loader2,
   ShieldAlert,
+  SlidersHorizontal,
   UtensilsCrossed,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { QuickStartEmptyState } from "@/components/layout/QuickStartEmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 import { api, ApiClientError } from "@/lib/api-client";
 import { formatInt, formatNumber } from "@/lib/format";
 import type { ProfileResponse } from "@/lib/types";
-import { useRequireAuth } from "@/lib/useAuth";
+import { useGuestSession } from "@/lib/useAuth";
+
+const SLOT_SHARES = [
+  { name: "Sarapan", share: 0.2 },
+  { name: "Selingan Pagi", share: 0.1 },
+  { name: "Makan Siang", share: 0.3 },
+  { name: "Selingan Sore", share: 0.15 },
+  { name: "Makan Malam", share: 0.25 },
+];
 
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useRequireAuth();
+  const { user, setUser, loading: sessionLoading, error: sessionError, refreshSession } =
+    useGuestSession();
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [auditExpanded, setAuditExpanded] = useState(true);
+  const [auditExpanded, setAuditExpanded] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    setLoading(true);
+    try {
+      const p = await api.getProfile();
+      setProfile(p);
+      setLoadError(null);
+    } catch (err) {
+      setProfile(null);
+      if (err instanceof ApiClientError && err.status === 404) {
+        setLoadError(null);
+      } else {
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Gagal memuat ringkasan gizi dari server.",
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!user) return;
-    let active = true;
-    api
-      .getProfile()
-      .then((p) => {
-        if (!active) return;
-        setProfile(p);
-        setLoadError(null);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setProfile(null);
-        if (err instanceof ApiClientError && err.status === 404) {
-          setLoadError(null);
-        } else {
-          setLoadError(
-            err instanceof ApiClientError
-              ? err.message
-              : "Gagal memuat data profil klinis dari server.",
-          );
-        }
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user]);
+    loadProfile();
+  }, [user, loadProfile]);
 
-  if (authLoading || !user || loading) {
+  if (sessionLoading || loading) {
     return (
       <AppShell user={user}>
         <div className="py-16 flex justify-center">
@@ -68,13 +75,15 @@ export default function DashboardPage() {
     );
   }
 
-  if (loadError) {
+  if (sessionError || loadError) {
     return (
       <AppShell user={user}>
         <Surface className="p-8 text-center space-y-4 max-w-lg mx-auto my-8">
-          <h1 className="text-xl font-bold text-[var(--ink)]">Gagal Memuat Blueprint</h1>
-          <p className="text-sm text-red-700 dark:text-red-300">{loadError}</p>
-          <Button onClick={() => window.location.reload()}>Muat Ulang</Button>
+          <h1 className="text-xl font-bold text-[var(--ink)]">Gagal Memuat Ringkasan</h1>
+          <p className="text-sm text-red-700 dark:text-red-300">{sessionError || loadError}</p>
+          <Button onClick={() => (sessionError ? refreshSession() : loadProfile())}>
+            Muat Ulang
+          </Button>
         </Surface>
       </AppShell>
     );
@@ -83,19 +92,14 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <AppShell user={user}>
-        <Surface className="p-8 text-center space-y-4 max-w-lg mx-auto my-8">
-          <h1 className="text-xl font-bold text-[var(--ink)]">Profil Klinis Belum Diisi</h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            Lengkapi data antropometri, biomarker glikemik, obat, dan komorbiditas Anda untuk
-            menghitung kebutuhan kalori serta menu diabetes yang aman.
-          </p>
-          <Link href="/assessment" className="inline-block">
-            <Button size="lg">
-              <span>Mulai Pengkajian Klinis</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-        </Surface>
+        <QuickStartEmptyState
+          title="Ringkasan Kebutuhan Gizi Belum Dibuat"
+          description="Isi data tubuh Anda dalam 2 langkah atau pilih salah satu profil contoh di bawah untuk langsung melihat perhitungan energi dan menu harian."
+          onInitialized={async () => {
+            await refreshSession();
+            await loadProfile();
+          }}
+        />
       </AppShell>
     );
   }
@@ -108,30 +112,37 @@ export default function DashboardPage() {
   const carbPct = Math.round(((nutrient_targets.carb_target_g * 4) / totalMacroKcal) * 100);
   const protPct = Math.round(((nutrient_targets.protein_target_g * 4) / totalMacroKcal) * 100);
   const fatPct = Math.max(0, 100 - carbPct - protPct);
+  const greetingName =
+    user?.full_name && user.full_name !== "Pengguna Tamu" ? ` — ${user.full_name}` : "";
 
   return (
-    <AppShell user={user}>
+    <AppShell
+      user={user}
+      onSessionReset={(fresh) => {
+        setUser(fresh);
+        setProfile(null);
+      }}
+    >
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-[var(--accent)]">
-              Blueprint Metabolik • {profile.diabetes_type}
-            </p>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">
-              Ringkasan Klinis {user.full_name}
+            <Badge tone="teal">{profile.diabetes_type}</Badge>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)] mt-1.5">
+              Ringkasan Kebutuhan Gizi{greetingName}
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/assessment">
               <Button variant="secondary" size="sm">
-                Perbarui Profil
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Ubah Data Tubuh</span>
               </Button>
             </Link>
             <Link href="/meal-plan">
               <Button size="sm">
                 <UtensilsCrossed className="h-3.5 w-3.5" />
-                <span>Buka Menu Diet Harian</span>
+                <span>Buka Menu Harian</span>
               </Button>
             </Link>
           </div>
@@ -140,7 +151,7 @@ export default function DashboardPage() {
         {/* KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Surface className="p-4 space-y-1">
-            <p className="text-xs text-[var(--ink-muted)]">Kebutuhan Energi PERKENI</p>
+            <p className="text-xs text-[var(--ink-muted)]">Target Kalori Harian</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-[var(--accent)]">
               {formatInt(energy.target_kcal)}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">kkal</span>
@@ -151,7 +162,7 @@ export default function DashboardPage() {
           </Surface>
 
           <Surface className="p-4 space-y-1">
-            <p className="text-xs text-[var(--ink-muted)]">Indeks Massa Tubuh (IMT)</p>
+            <p className="text-xs text-[var(--ink-muted)]">Indeks Massa Tubuh</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-[var(--ink)]">
               {formatNumber(anthropometry.bmi, 1)}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">kg/m²</span>
@@ -170,24 +181,24 @@ export default function DashboardPage() {
           </Surface>
 
           <Surface className="p-4 space-y-1">
-            <p className="text-xs text-[var(--ink-muted)]">Berat Badan Ideal (Broca)</p>
+            <p className="text-xs text-[var(--ink-muted)]">Berat Badan Ideal</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-[var(--ink)]">
               {formatNumber(anthropometry.bbi_kg, 1)}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">kg</span>
             </p>
             <p className="text-[11px] text-[var(--ink-muted)]">
-              Aktual: {formatNumber(profile.weight_kg, 1)} kg • TB {formatNumber(profile.height_cm, 0)} cm
+              Saat ini {formatNumber(profile.weight_kg, 1)} kg • {formatNumber(profile.height_cm, 0)} cm
             </p>
           </Surface>
 
           <Surface className="p-4 space-y-1">
-            <p className="text-xs text-[var(--ink-muted)]">Batas Natrium & GI Prioritas</p>
+            <p className="text-xs text-[var(--ink-muted)]">Batas Garam & GI</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-[var(--ink)]">
               ≤ {formatInt(nutrient_targets.sodium_max_mg)}{" "}
               <span className="text-xs font-normal text-[var(--ink-muted)]">mg</span>
             </p>
             <p className="text-[11px] text-[var(--ink-muted)] font-mono tabular-nums">
-              Target GI ≤ {formatInt(nutrient_targets.target_weighted_gi_max)} • GL/makan ≤{" "}
+              GI ≤ {formatInt(nutrient_targets.target_weighted_gi_max)} • GL ≤{" "}
               {formatInt(nutrient_targets.max_meal_gl)}
             </p>
           </Surface>
@@ -197,7 +208,7 @@ export default function DashboardPage() {
         {guardrails.length > 0 && (
           <Surface className="p-5 space-y-3">
             <h2 className="text-sm font-semibold text-[var(--ink)]">
-              Pengaman Klinis Aktif ({guardrails.length})
+              Catatan Keamanan Medis Aktif ({guardrails.length})
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {guardrails.map((g) => {
@@ -226,7 +237,7 @@ export default function DashboardPage() {
                     </div>
                     <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{g.detail}</p>
                     <p className="text-[11px] font-mono text-[var(--ink-muted)]/80">
-                      Ref: {g.citation}
+                      Rujukan: {g.citation}
                     </p>
                   </div>
                 );
@@ -235,12 +246,12 @@ export default function DashboardPage() {
           </Surface>
         )}
 
-        {/* Macro Distribution & Clinical Cutoffs */}
+        {/* Macro Distribution & 5-Meal Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <Surface className="lg:col-span-7 p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[var(--ink)]">
-                Distribusi Makronutrien & Target Harian
+                Target Makronutrien Harian
               </h2>
               <span className="text-xs font-mono text-[var(--ink-muted)] tabular-nums">
                 {carbPct}% KH / {protPct}% P / {fatPct}% L
@@ -248,20 +259,11 @@ export default function DashboardPage() {
             </div>
 
             <div className="h-3 w-full rounded-full overflow-hidden flex bg-[var(--surface-subtle)] border border-[var(--border)]">
-              <div
-                style={{ width: `${carbPct}%` }}
-                className="bg-[var(--accent)] h-full"
-                title={`Karbohidrat ${carbPct}%`}
-              />
-              <div
-                style={{ width: `${protPct}%` }}
-                className="bg-[var(--ink)] h-full opacity-75"
-                title={`Protein ${protPct}%`}
-              />
+              <div style={{ width: `${carbPct}%` }} className="bg-[var(--accent)] h-full" />
+              <div style={{ width: `${protPct}%` }} className="bg-[var(--ink)] h-full opacity-75" />
               <div
                 style={{ width: `${fatPct}%` }}
                 className="bg-amber-600 dark:bg-amber-400 h-full opacity-80"
-                title={`Lemak ${fatPct}%`}
               />
             </div>
 
@@ -281,7 +283,8 @@ export default function DashboardPage() {
                   {formatInt(nutrient_targets.protein_target_g)} g
                 </p>
                 <p className="text-[11px] text-[var(--ink-muted)] font-mono tabular-nums">
-                  {formatInt(nutrient_targets.protein_min_g)}–{formatInt(nutrient_targets.protein_max_g)} g
+                  {formatInt(nutrient_targets.protein_min_g)}–
+                  {formatInt(nutrient_targets.protein_max_g)} g
                 </p>
               </div>
               <div className="rounded-lg border border-[var(--border)] p-3">
@@ -307,44 +310,41 @@ export default function DashboardPage() {
 
           <Surface className="lg:col-span-5 p-5 space-y-3">
             <h2 className="text-sm font-semibold text-[var(--ink)]">
-              Perbandingan Pemodelan & Klasifikasi
+              Pembagian Porsi 5 Waktu Makan
             </h2>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-[var(--border)]">
-                <span className="text-[var(--ink-muted)]">BMR Mifflin-St Jeor</span>
-                <span className="font-mono tabular-nums font-medium">
-                  {formatInt(energy.mifflin_bmr_kcal)} kkal
-                </span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border)]">
-                <span className="text-[var(--ink-muted)]">TDEE Mifflin-St Jeor (PAL)</span>
-                <span className="font-mono tabular-nums font-medium">
-                  {formatInt(energy.mifflin_tdee_kcal)} kkal
-                </span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border)]">
-                <span className="text-[var(--ink-muted)]">Basis Berat Mifflin</span>
-                <span className="font-mono text-right">{energy.mifflin_weight_basis_label}</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-[var(--border)]">
-                <span className="text-[var(--ink-muted)]">Kategori Kemenkes RI</span>
-                <span>{anthropometry.kemenkes_category}</span>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span className="text-[var(--ink-muted)]">Risiko Obesitas Sentral</span>
-                <span>
-                  {anthropometry.central_obesity_risk === null
-                    ? "Lingkar pinggang belum diisi"
-                    : anthropometry.central_obesity_risk
-                      ? `Ya (${formatNumber(anthropometry.waist_cm, 1)} cm)`
-                      : `Tidak (${formatNumber(anthropometry.waist_cm, 1)} cm)`}
-                </span>
-              </div>
+            <div className="space-y-2.5 text-xs">
+              {SLOT_SHARES.map((slot) => {
+                const slotKcal = energy.target_kcal * slot.share;
+                const slotCarb = nutrient_targets.slot_carb_targets_g[slot.name];
+                return (
+                  <div key={slot.name} className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="font-medium text-[var(--ink)]">
+                        {slot.name} ({Math.round(slot.share * 100)}%)
+                      </span>
+                      <span className="font-mono tabular-nums text-[var(--ink-muted)]">
+                        {formatInt(slotKcal)} kkal
+                        {slotCarb ? ` • ~${formatInt(slotCarb)}g KH` : ""}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                      <div
+                        style={{ width: `${slot.share * 100 * 2.5}%` }}
+                        className="h-full rounded-full bg-[var(--accent)]"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="pt-2 border-t border-[var(--border)] flex justify-between text-[11px] text-[var(--ink-muted)]">
+              <span>Kategori Kemenkes RI</span>
+              <span className="font-medium text-[var(--ink)]">{anthropometry.kemenkes_category}</span>
             </div>
           </Surface>
         </div>
 
-        {/* Expandable Mathematical Audit Trail */}
+        {/* Collapsible Mathematical Audit Trail */}
         <Surface className="overflow-hidden">
           <button
             type="button"
@@ -353,16 +353,16 @@ export default function DashboardPage() {
           >
             <div>
               <h2 className="text-sm font-semibold text-[var(--ink)]">
-                Jejak Audit Matematis Kebutuhan Kalori (PERKENI 2021/2024)
+                Lihat Rincian Rumus Perhitungan Kalori (PERKENI 2021/2024)
               </h2>
               <p className="text-xs text-[var(--ink-muted)]">
-                Setiap langkah penjumlahan & koreksi dapat diverifikasi ulang secara klinis.
+                Transparansi rumus BBI Broca, koreksi usia, aktivitas, dan perbandingan Mifflin-St Jeor ({formatInt(energy.mifflin_tdee_kcal)} kkal).
               </p>
             </div>
             {auditExpanded ? (
-              <ChevronUp className="h-4 w-4 text-[var(--ink-muted)]" />
+              <ChevronUp className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[var(--ink-muted)]" />
+              <ChevronDown className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
             )}
           </button>
 
@@ -383,7 +383,9 @@ export default function DashboardPage() {
                       <td className="py-3 px-4 font-medium text-[var(--ink)]">{s.step}</td>
                       <td className="py-3 px-4 font-mono text-[var(--ink-muted)]">{s.formula}</td>
                       <td className="py-3 px-4 font-mono tabular-nums text-right">
-                        {s.kcal_delta > 0 ? `+${formatNumber(s.kcal_delta, 1)}` : formatNumber(s.kcal_delta, 1)}
+                        {s.kcal_delta > 0
+                          ? `+${formatNumber(s.kcal_delta, 1)}`
+                          : formatNumber(s.kcal_delta, 1)}
                       </td>
                       <td className="py-3 px-4 font-mono tabular-nums font-semibold text-right text-[var(--ink)]">
                         {formatNumber(s.running_kcal, 1)} kkal

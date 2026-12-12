@@ -1,5 +1,8 @@
 """Authentication application service."""
 
+import secrets
+import uuid
+
 from fastapi import status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -9,6 +12,8 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.db.models import User
 from app.repositories import profile_repo, user_repo
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
+
+GUEST_SESSION_MINUTES = 60 * 24 * 30
 
 
 def register_user(db: Session, payload: RegisterRequest) -> tuple[UserResponse, str]:
@@ -57,6 +62,24 @@ def login_user(db: Session, payload: LoginRequest) -> tuple[UserResponse, str]:
         )
     token = create_access_token(user.id, user.username)
     return to_user_response(db, user), token
+
+
+def create_guest_session(db: Session, full_name: str = "Pengguna Tamu") -> tuple[UserResponse, str]:
+    guest_slug = f"guest_{uuid.uuid4().hex[:12]}"
+    user = user_repo.create_user(
+        db,
+        username=guest_slug,
+        email=f"{guest_slug}@guest.melimeal.local",
+        full_name=full_name.strip() or "Pengguna Tamu",
+        password_hash=f"!guest:{secrets.token_hex(24)}",
+    )
+    token = create_access_token(user.id, user.username, expires_minutes=GUEST_SESSION_MINUTES)
+    return to_user_response(db, user), token
+
+
+def update_guest_name(db: Session, user: User, full_name: str) -> UserResponse:
+    updated = user_repo.update_user_full_name(db, user, full_name)
+    return to_user_response(db, updated)
 
 
 def to_user_response(db: Session, user: User) -> UserResponse:

@@ -82,6 +82,14 @@ export const DIET_PREF_OPTIONS = [
   "Bebas Gluten",
 ];
 
+export interface ClinicalPreset {
+  id: string;
+  label: string;
+  badge: string;
+  summary: string;
+  payload: ProfilePayload;
+}
+
 export const DEFAULT_PROFILE_FORM: ProfilePayload = {
   age: 48,
   sex: "Laki-laki",
@@ -104,6 +112,82 @@ export const DEFAULT_PROFILE_FORM: ProfilePayload = {
   dietary_preferences: ["Normal"],
   notes: "",
 };
+
+export const CLINICAL_PRESETS: ClinicalPreset[] = [
+  {
+    id: "t2dm-standard",
+    label: "Dewasa DM Tipe 2",
+    badge: "Populer",
+    summary: "Pria 48 thn • 72 kg / 168 cm • Metformin",
+    payload: DEFAULT_PROFILE_FORM,
+  },
+  {
+    id: "prediabetes-active",
+    label: "Prediabetes & Kontrol BB",
+    badge: "Ringan",
+    summary: "Wanita 38 thn • 69 kg / 158 cm • Gaya hidup sehat",
+    payload: {
+      ...DEFAULT_PROFILE_FORM,
+      age: 38,
+      sex: "Perempuan",
+      weight_kg: 69,
+      height_cm: 158,
+      waist_cm: 85,
+      diabetes_type: "Prediabetes",
+      hba1c_pct: 6.1,
+      fbg_mg_dl: 112,
+      ppbg_mg_dl: 148,
+      egfr_ml_min: 98,
+      activity_level: "Rendah",
+      medications: ["Tanpa Obat (Modifikasi Gaya Hidup)"],
+      comorbidities: ["Tidak Ada"],
+    },
+  },
+  {
+    id: "t2dm-htn",
+    label: "DM + Hipertensi (DASH)",
+    badge: "Na ≤1500mg",
+    summary: "Pria 56 thn • 78 kg / 167 cm • Pembatasan garam",
+    payload: {
+      ...DEFAULT_PROFILE_FORM,
+      age: 56,
+      sex: "Laki-laki",
+      weight_kg: 78,
+      height_cm: 167,
+      waist_cm: 95,
+      diabetes_type: "Diabetes Melitus Tipe 2",
+      hba1c_pct: 8.0,
+      fbg_mg_dl: 148,
+      ppbg_mg_dl: 196,
+      egfr_ml_min: 76,
+      activity_level: "Rendah",
+      medications: ["Metformin"],
+      comorbidities: ["Hipertensi"],
+    },
+  },
+  {
+    id: "insulin-split",
+    label: "DM + Terapi Insulin",
+    badge: "Karbo 5x",
+    summary: "Wanita 52 thn • 64 kg / 160 cm • Cegah hipoglikemia",
+    payload: {
+      ...DEFAULT_PROFILE_FORM,
+      age: 52,
+      sex: "Perempuan",
+      weight_kg: 64,
+      height_cm: 160,
+      waist_cm: 82,
+      diabetes_type: "Diabetes Melitus Tipe 2",
+      hba1c_pct: 8.4,
+      fbg_mg_dl: 158,
+      ppbg_mg_dl: 210,
+      egfr_ml_min: 84,
+      activity_level: "Sedang",
+      medications: ["Insulin", "Metformin"],
+      comorbidities: ["Tidak Ada"],
+    },
+  },
+];
 
 export function toggleExclusiveOption(
   current: string[],

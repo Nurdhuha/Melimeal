@@ -34,6 +34,18 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class GuestNameUpdateRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_full_name(cls, value: str) -> str:
+        clean = value.strip()
+        if len(clean) < 2:
+            raise ValueError("Nama minimal 2 karakter.")
+        return clean
+
+
 class UserResponse(BaseModel):
     id: str
     username: str

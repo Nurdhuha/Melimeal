@@ -42,3 +42,10 @@ def create_user(
     db.commit()
     db.refresh(user)
     return user
+
+
+def update_user_full_name(db: Session, user: User, full_name: str) -> User:
+    user.full_name = full_name
+    db.commit()
+    db.refresh(user)
+    return user

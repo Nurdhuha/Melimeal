@@ -15,13 +15,19 @@ from app.repositories import user_repo
 DbSession = Annotated[Session, Depends(get_db)]
 
 
-def get_current_user(request: Request, db: DbSession) -> User:
+def extract_session_token(request: Request) -> str | None:
     settings = get_settings()
     token = request.cookies.get(settings.auth_cookie_name)
-    if not token:
-        auth_header = request.headers.get("Authorization", "")
-        if auth_header.lower().startswith("bearer "):
-            token = auth_header[7:].strip()
+    if token:
+        return token
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.lower().startswith("bearer "):
+        return auth_header[7:].strip() or None
+    return None
+
+
+def get_current_user(request: Request, db: DbSession) -> User:
+    token = extract_session_token(request)
 
     if not token:
         raise ApiError(

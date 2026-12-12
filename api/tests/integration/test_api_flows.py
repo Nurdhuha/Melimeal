@@ -294,3 +294,64 @@ def test_unhandled_exception_returns_structured_500_json():
         body = res.json()
         assert body["success"] is False
         assert body["error"]["code"] == "INTERNAL_ERROR"
+
+
+def test_zero_login_guest_session_lifecycle(client: TestClient):
+    # First call initializes a guest workspace automatically
+    g1 = client.post("/api/v1/auth/guest")
+    assert g1.status_code == 200
+    guest1 = g1.json()
+    assert guest1["username"].startswith("guest_")
+    assert guest1["has_profile"] is False
+
+    # Calling again reuses the existing guest session idempotently
+    g2 = client.post("/api/v1/auth/guest")
+    assert g2.status_code == 200
+    assert g2.json()["id"] == guest1["id"]
+
+    # Update optional display name without registration
+    renamed = client.patch("/api/v1/auth/me", json={"full_name": "Ibu Sari"})
+    assert renamed.status_code == 200
+    assert renamed.json()["full_name"] == "Ibu Sari"
+
+    # Password login against an anonymous guest account fails cleanly with 401
+    bad_login = client.post(
+        "/api/v1/auth/login",
+        json={"username_or_email": guest1["username"], "password": "any-password"},
+    )
+    assert bad_login.status_code == 401
+
+    # Save profile & generate meal plan directly as guest
+    prof = client.put(
+        "/api/v1/profile",
+        json={
+            "age": 46,
+            "sex": "Perempuan",
+            "phone": "",
+            "address": "",
+            "weight_kg": 62.0,
+            "height_cm": 156.0,
+            "waist_cm": None,
+            "diabetes_type": "Prediabetes",
+            "hba1c_pct": None,
+            "fbg_mg_dl": None,
+            "ppbg_mg_dl": None,
+            "egfr_ml_min": None,
+            "activity_level": "Sedang",
+            "pregnancy_status": "Tidak Hamil / Menyusui",
+            "bmi_standard": "who_asia_pacific",
+            "medications": ["Tanpa Obat (Modifikasi Gaya Hidup)"],
+            "comorbidities": ["Tidak Ada"],
+            "allergies": ["Tidak Ada"],
+            "dietary_preferences": ["Normal"],
+            "notes": "",
+        },
+    )
+    assert prof.status_code == 200
+    assert client.post("/api/v1/auth/guest").json()["has_profile"] is True
+
+    # Reset guest issues a clean new anonymous workspace
+    reset = client.post("/api/v1/auth/guest/reset")
+    assert reset.status_code == 200
+    assert reset.json()["id"] != guest1["id"]
+    assert reset.json()["has_profile"] is False

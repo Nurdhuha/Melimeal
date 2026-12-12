@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertOctagon, Loader2, Send } from "lucide-react";
+import Link from "next/link";
+import { AlertOctagon, ArrowRight, Loader2, Send } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
@@ -10,14 +11,14 @@ import { Surface } from "@/components/ui/surface";
 import { api, ApiClientError } from "@/lib/api-client";
 import { formatInt, formatNumber } from "@/lib/format";
 import type { ConsultMessageDTO, ProfileResponse } from "@/lib/types";
-import { useRequireAuth } from "@/lib/useAuth";
+import { useGuestSession } from "@/lib/useAuth";
 
 const QUICK_PROMPTS = [
-  "Berapa porsi karbohidrat yang aman untuk saya per makan utama?",
-  "Apakah nasi merah lebih baik dibanding nasi putih untuk diabetes?",
+  "Berapa porsi nasi merah yang aman sekali makan?",
   "Buah apa yang aman dan buah apa yang sebaiknya dibatasi?",
-  "Bagaimana cara mencegah hipoglikemia dan apa itu Aturan 15-15?",
-  "Bagaimana pengaturan garam natrium untuk komorbid hipertensi?",
+  "Apa itu Aturan 15-15 saat gula darah turun mendadak?",
+  "Bagaimana batas garam natrium jika ada hipertensi?",
+  "Bolehkah camilan sore bila memakai terapi insulin?",
 ];
 
 function FormattedText({ text }: { text: string }) {
@@ -46,7 +47,8 @@ function FormattedText({ text }: { text: string }) {
 }
 
 export default function ConsultPage() {
-  const { user, loading: authLoading } = useRequireAuth();
+  const { user, setUser, loading: sessionLoading, error: sessionError, refreshSession } =
+    useGuestSession();
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [messages, setMessages] = useState<ConsultMessageDTO[]>([]);
   const [question, setQuestion] = useState("");
@@ -117,7 +119,7 @@ export default function ConsultPage() {
     sendQuestion(question);
   };
 
-  if (authLoading || !user || loading) {
+  if (sessionLoading || loading) {
     return (
       <AppShell user={user}>
         <div className="py-16 flex justify-center">
@@ -127,68 +129,97 @@ export default function ConsultPage() {
     );
   }
 
+  if (sessionError) {
+    return (
+      <AppShell user={user}>
+        <Surface className="p-8 text-center space-y-4 max-w-lg mx-auto my-8">
+          <h1 className="text-xl font-bold text-[var(--ink)]">Koneksi Belum Tersambung</h1>
+          <p className="text-sm text-[var(--ink-muted)]">{sessionError}</p>
+          <Button onClick={refreshSession}>Muat Ulang</Button>
+        </Surface>
+      </AppShell>
+    );
+  }
+
   return (
-    <AppShell user={user}>
+    <AppShell
+      user={user}
+      onSessionReset={(fresh) => {
+        setUser(fresh);
+        setProfile(null);
+        setMessages([]);
+      }}
+    >
       <div className="space-y-6">
         <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-[var(--accent)]">
-            Asisten Edukasi Gizi Klinis
-          </p>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">
-            Konsultasi Gizi Berbasis Konteks Pasien
+            Tanya Asisten Gizi Diabetes
           </h1>
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-0.5">
+            Klik salah satu pertanyaan cepat atau ketik pertanyaan Anda sendiri.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Patient Context & Quick Questions */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Context & Quick Questions */}
+          <div className="lg:col-span-4 space-y-4 min-w-0">
             <Surface className="p-4 space-y-3">
-              <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)]">
-                Konteks Klinis Aktif
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold text-[var(--ink)]">Profil Gizi Aktif</h2>
+                {profile && <Badge tone="ok">Tersinkron</Badge>}
+              </div>
               {profile ? (
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[var(--ink-muted)]">Tipe DM</span>
-                    <span className="font-medium">{profile.diabetes_type}</span>
+                    <span className="text-[var(--ink-muted)]">Kondisi</span>
+                    <span className="font-medium text-right">{profile.diabetes_type}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--ink-muted)]">Target Energi</span>
+                    <span className="text-[var(--ink-muted)]">Target Kalori</span>
                     <span className="font-mono tabular-nums font-semibold text-[var(--accent)]">
                       {formatInt(profile.assessment.energy.target_kcal)} kkal
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--ink-muted)]">BBI Broca</span>
+                    <span className="text-[var(--ink-muted)]">BB Ideal</span>
                     <span className="font-mono tabular-nums">
                       {formatNumber(profile.assessment.anthropometry.bbi_kg, 1)} kg
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--ink-muted)]">Komorbiditas</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[var(--ink-muted)] shrink-0">Komorbid</span>
                     <span className="text-right">{profile.comorbidities.join(", ")}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--ink-muted)]">Pantangan</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[var(--ink-muted)] shrink-0">Pantangan</span>
                     <span className="text-right">{profile.allergies.join(", ")}</span>
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[var(--ink-muted)]">
-                  Profil klinis belum diisi. Jawaban menggunakan panduan umum PERKENI.
-                </p>
+                <div className="space-y-2.5">
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Anda belum mengisi profil tubuh. Jawaban tetap berfungsi memakai panduan umum PERKENI, atau isi profil agar lebih personal.
+                  </p>
+                  <Link href="/assessment" className="inline-block">
+                    <Button variant="secondary" size="sm">
+                      <span>Isi Profil Gizi</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
               )}
             </Surface>
 
             <Surface className="p-4 space-y-2.5">
-              <p className="text-xs font-semibold text-[var(--ink)]">Pertanyaan Klinis Umum</p>
+              <p className="text-xs font-semibold text-[var(--ink)]">Pertanyaan Populer (1 Klik)</p>
               <div className="space-y-1.5">
                 {QUICK_PROMPTS.map((q) => (
                   <button
                     key={q}
                     type="button"
+                    disabled={sending}
                     onClick={() => sendQuestion(q)}
-                    className="w-full text-left rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/50 px-3 py-2 text-xs text-[var(--ink)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                    className="w-full text-left rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/50 px-3 py-2 text-xs text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/30 transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[40px]"
                   >
                     {q}
                   </button>
@@ -198,16 +229,16 @@ export default function ConsultPage() {
           </div>
 
           {/* Chat Workspace */}
-          <Surface className="lg:col-span-8 flex flex-col min-h-[460px]">
-            <div className="flex-1 p-5 space-y-4">
+          <Surface className="lg:col-span-8 flex flex-col min-h-[460px] min-w-0">
+            <div className="flex-1 p-4 sm:p-5 space-y-4">
               {messages.length === 0 ? (
                 <div className="py-12 text-center space-y-2 max-w-md mx-auto">
                   <p className="text-sm font-semibold text-[var(--ink)]">
-                    Tanyakan kebutuhan gizi diabetes Anda
+                    Mulai Tanya Seputar Makanan & Gula Darah
                   </p>
                   <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                    Jawaban disesuaikan dengan target kalori, komorbiditas, obat, dan pantangan Anda
-                    dengan rujukan pedoman PERKENI, TKPI/DBMP Kemenkes RI, dan ADA.
+                    Misalnya soal porsi nasi, buah aman, camilan malam, aturan hipoglikemia, atau
+                    pantangan saat hipertensi dan gangguan ginjal.
                   </p>
                 </div>
               ) : (
@@ -223,7 +254,7 @@ export default function ConsultPage() {
                     {msg.red_flag_detected && (
                       <div className="flex items-center gap-2 text-xs font-semibold text-red-700 dark:text-red-400">
                         <AlertOctagon className="h-4 w-4 shrink-0" />
-                        <span>Deteksi Tanda Bahaya Medis</span>
+                        <span>Deteksi Tanda Bahaya Medis — Segera Hubungi Dokter/IGD</span>
                       </div>
                     )}
                     <div className="whitespace-pre-line leading-relaxed text-[13px] break-words">
@@ -248,7 +279,7 @@ export default function ConsultPage() {
               {sending && (
                 <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
-                  <span>Menyusun rujukan klinis...</span>
+                  <span>Menyiapkan jawaban klinis...</span>
                 </div>
               )}
             </div>
@@ -266,7 +297,7 @@ export default function ConsultPage() {
               <Input
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Tulis pertanyaan gizi atau gula darah Anda..."
+                placeholder="Ketik pertanyaan gizi atau gula darah Anda..."
                 minLength={3}
                 disabled={sending}
               />
