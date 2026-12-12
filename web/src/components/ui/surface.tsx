@@ -8,7 +8,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xs min-w-0",
+        "rounded-lg border border-[var(--border)] bg-[var(--surface)] min-w-0",
         className,
       )}
       {...props}

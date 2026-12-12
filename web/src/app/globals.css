@@ -3,40 +3,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #faf9f6;
+  --bg: #faf9f5;
   --surface: #ffffff;
-  --surface-subtle: #f3f1eb;
-  --ink: #141413;
-  --ink-muted: #5c5b57;
-  --border: #e4e2da;
-  --accent: #0f766e;
-  --accent-hover: #0d625b;
-  --accent-ink: #ffffff;
-  --accent-soft: #e6f4f2;
-  --status-ok: #15803d;
-  --status-warn: #b45309;
-  --status-danger: #b91c1c;
+  --surface-subtle: #f1efe8;
+  --ink: #161614;
+  --ink-muted: #5e5d57;
+  --border: #e3e0d7;
+  --accent: #185c52;
+  --accent-hover: #124840;
+  --accent-ink: #faf9f5;
+  --accent-soft: #e6efec;
+  --cta: #161614;
+  --cta-hover: #2d2c28;
+  --cta-ink: #faf9f5;
+  --status-ok: #1f6f43;
+  --status-warn: #9a5800;
+  --status-danger: #a62626;
 }
 
 .dark {
-  --bg: #0d0d0d;
-  --surface: #141414;
-  --surface-subtle: #1b1b19;
-  --ink: #f3f2ee;
-  --ink-muted: #a19f97;
-  --border: #262623;
-  --accent: #14b8a6;
-  --accent-hover: #2dd4bf;
-  --accent-ink: #041d1a;
-  --accent-soft: #0f2926;
-  --status-ok: #4ade80;
-  --status-warn: #fbbf24;
-  --status-danger: #f87171;
+  --bg: #0e0e0d;
+  --surface: #151513;
+  --surface-subtle: #1d1c1a;
+  --ink: #f1efe9;
+  --ink-muted: #9e9c93;
+  --border: #282724;
+  --accent: #56b5a5;
+  --accent-hover: #70c7b8;
+  --accent-ink: #0b1916;
+  --accent-soft: #172724;
+  --cta: #f1efe9;
+  --cta-hover: #dad7cf;
+  --cta-ink: #0e0e0d;
+  --status-ok: #4cc38a;
+  --status-warn: #e5a54b;
+  --status-danger: #e86c6c;
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
@@ -51,12 +58,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile calibrated range slider */
+/* Minimal hairline range slider */
 input[type="range"].melimeal-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 2px;
   border-radius: 9999px;
   background: var(--border);
   cursor: pointer;
@@ -65,26 +72,26 @@ input[type="range"].melimeal-range {
 input[type="range"].melimeal-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
-  background: var(--accent);
-  border: 2px solid var(--surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
   transition: transform 120ms ease-out;
 }
 
 input[type="range"].melimeal-range::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(1.15);
 }
 
 input[type="range"].melimeal-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
-  background: var(--accent);
-  border: 2px solid var(--surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 @keyframes dialog-content-show {

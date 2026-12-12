@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Melimeal — Terapi Gizi Medis Diabetes Berbasis Bukti",
+  title: "Melimeal — Panduan Makan Diabetes",
   description:
-    "Platform perencanaan diet diabetes klinis berbasis PERKENI 2021/2024, TKPI/DBMP Kemenkes RI, dan optimasi Beban Glikemik.",
+    "Kalkulator gizi harian, menu makan Indonesia 5 waktu, dan pemantauan gula darah berbasis pedoman PERKENI 2021/2024 dan TKPI/DBMP Kemenkes RI.",
 };
 
 const themeBootScript = `
@@ -27,7 +48,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

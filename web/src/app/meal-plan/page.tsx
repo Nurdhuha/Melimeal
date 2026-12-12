@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  ArrowLeftRight,
-  CheckCircle2,
+  Check,
   ChevronDown,
   ChevronUp,
-  Circle,
   Loader2,
   Printer,
   RefreshCw,
@@ -16,7 +14,6 @@ import { QuickStartEmptyState } from "@/components/layout/QuickStartEmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Surface } from "@/components/ui/surface";
 import { api, ApiClientError } from "@/lib/api-client";
 import { cn, DBMP_GROUP_LABELS, formatInt, formatNumber } from "@/lib/format";
 import type { MealPlanItemDTO, MealPlanResponse, SwapCandidateDTO } from "@/lib/types";
@@ -49,12 +46,10 @@ export default function MealPlanPage() {
   const [seed, setSeed] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Interactive UI controls
   const [activeSlot, setActiveSlot] = useState<string>("ALL");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [showDbmpMatrix, setShowDbmpMatrix] = useState(false);
 
-  // Swap Modal state
   const [swapTarget, setSwapTarget] = useState<MealPlanItemDTO | null>(null);
   const [candidates, setCandidates] = useState<SwapCandidateDTO[]>([]);
   const [loadingCandidates, setLoadingCandidates] = useState(false);
@@ -83,7 +78,6 @@ export default function MealPlanPage() {
     loadLatestPlan();
   }, [user, loadLatestPlan]);
 
-  // Restore interactive eaten-meal checklist per plan from localStorage
   useEffect(() => {
     if (!plan) return;
     try {
@@ -101,7 +95,7 @@ export default function MealPlanPage() {
       try {
         localStorage.setItem(`melimeal-eaten-${plan.id}`, JSON.stringify(next));
       } catch {
-        // Ignore storage failure
+        // Ignore storage failures
       }
       return next;
     });
@@ -159,7 +153,7 @@ export default function MealPlanPage() {
     return (
       <AppShell user={user}>
         <div className="py-16 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[var(--ink-muted)]" />
         </div>
       </AppShell>
     );
@@ -168,11 +162,11 @@ export default function MealPlanPage() {
   if (sessionError) {
     return (
       <AppShell user={user}>
-        <Surface className="p-8 text-center space-y-4 max-w-lg mx-auto my-8">
-          <h1 className="text-xl font-bold text-[var(--ink)]">Koneksi Belum Tersambung</h1>
+        <div className="py-12 max-w-md mx-auto space-y-4">
+          <h1 className="font-serif text-2xl text-[var(--ink)]">Koneksi belum tersambung</h1>
           <p className="text-sm text-[var(--ink-muted)]">{sessionError}</p>
-          <Button onClick={refreshSession}>Muat Ulang</Button>
-        </Surface>
+          <Button onClick={refreshSession}>Muat ulang</Button>
+        </div>
       </AppShell>
     );
   }
@@ -181,8 +175,8 @@ export default function MealPlanPage() {
     return (
       <AppShell user={user}>
         <QuickStartEmptyState
-          title="Menu Harian Anda Siap Disusun"
-          description="Pilih salah satu profil contoh di bawah untuk langsung melihat jadwal makan 5 waktu lengkap dengan fitur tukar menu 1 klik, atau hitung data tubuh Anda sendiri."
+          title="Menu harian 5 waktu"
+          description="Pilih salah satu profil contoh untuk melihat rekomendasi menu harian lengkap, atau isi data tubuh Anda sendiri."
           onInitialized={async () => {
             await refreshSession();
             await loadLatestPlan();
@@ -210,166 +204,145 @@ export default function MealPlanPage() {
         setPlan(null);
       }}
     >
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <Badge tone="teal">{plan.perkeni_group_code}</Badge>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)] mt-1.5">
-              Menu Harian & Penukar Makanan
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
+          <div className="space-y-1.5">
+            <p className="text-xs text-[var(--ink-muted)]">{plan.perkeni_group_code}</p>
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink)]">
+              Menu harian
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
-              Centang makanan yang sudah Anda santap atau klik <strong>Tukar</strong> untuk mengganti hidangan sesuai selera.
-            </p>
           </div>
-          <div className="no-print flex flex-wrap gap-2">
+          <div className="no-print flex items-center gap-3">
             <Button variant="secondary" size="sm" onClick={() => window.print()}>
               <Printer className="h-3.5 w-3.5" />
-              <span>Cetak / PDF</span>
+              <span>Cetak</span>
             </Button>
             <Button size="sm" disabled={generating} onClick={() => handleGenerate(seed + 1)}>
               <RefreshCw className={cn("h-3.5 w-3.5", generating && "animate-spin")} />
-              <span>Acak Variasi Baru</span>
+              <span>Variasi baru</span>
             </Button>
           </div>
         </div>
 
         {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-700 dark:text-red-300"
-          >
+          <p role="alert" className="text-xs text-[var(--status-danger)]">
             {errorMsg}
-          </div>
+          </p>
         )}
 
         {plan.warnings.length > 0 && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+          <div className="text-xs text-[var(--status-warn)] space-y-1">
             {plan.warnings.map((w) => (
               <p key={w}>{w}</p>
             ))}
           </div>
         )}
 
-        {/* Daily Progress + Telemetry Summary */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-          <Surface className="lg:col-span-4 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[var(--ink)]">Checklist Makan Hari Ini</span>
-              <span className="font-mono tabular-nums text-[var(--accent)] font-semibold">
-                {eatenCount}/{allItems.length} item ({progressPct}%)
-              </span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] overflow-hidden">
+        {/* Open Telemetry Row + Progress */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 pb-6 border-b border-[var(--border)]">
+          <div className="col-span-2 lg:col-span-1 space-y-2">
+            <p className="text-xs text-[var(--ink-muted)]">
+              Checklist ({eatenCount}/{allItems.length})
+            </p>
+            <div className="h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
               <div
                 style={{ width: `${progressPct}%` }}
                 className="h-full bg-[var(--accent)] transition-all duration-200"
               />
             </div>
-            <p className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
-              Terpenuhi {formatInt(eatenKcal)} dari {formatInt(plan.actual_kcal)} kkal
+            <p className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+              {formatInt(eatenKcal)} / {formatInt(plan.actual_kcal)} kkal
             </p>
-          </Surface>
-
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Surface className="p-3.5">
-              <p className="text-[11px] text-[var(--ink-muted)]">Kalori / Target</p>
-              <p className="text-base font-bold font-mono tabular-nums mt-0.5">
-                {formatInt(plan.actual_kcal)}{" "}
-                <span className="text-xs font-normal text-[var(--ink-muted)]">
-                  / {formatInt(plan.target_kcal)}
-                </span>
-              </p>
-            </Surface>
-            <Surface className="p-3.5">
-              <p className="text-[11px] text-[var(--ink-muted)]">Karbohidrat / Serat</p>
-              <p className="text-base font-bold font-mono tabular-nums mt-0.5">
-                {formatNumber(plan.actual_carbs_g, 0)}g{" "}
-                <span className="text-xs font-normal text-[var(--ink-muted)]">
-                  / {formatNumber(plan.actual_fiber_g, 0)}g
-                </span>
-              </p>
-            </Surface>
-            <Surface className="p-3.5">
-              <p className="text-[11px] text-[var(--ink-muted)]">Natrium Harian</p>
-              <p className="text-base font-bold font-mono tabular-nums mt-0.5">
-                {formatInt(plan.actual_sodium_mg)}{" "}
-                <span className="text-xs font-normal text-[var(--ink-muted)]">
-                  / ≤{formatInt(plan.max_sodium_mg)}
-                </span>
-              </p>
-            </Surface>
-            <Surface className="p-3.5">
-              <p className="text-[11px] text-[var(--ink-muted)]">Beban Glikemik (GL)</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-base font-bold font-mono tabular-nums">
-                  {formatNumber(plan.daily_glycemic.total_gl, 1)}
-                </span>
-                <Badge tone={giBadgeTone(plan.daily_glycemic.gl_category)}>
-                  {plan.daily_glycemic.gl_category}
-                </Badge>
-              </div>
-            </Surface>
+          </div>
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--ink-muted)]">Energi menu</p>
+            <p className="text-lg font-medium font-mono tabular-nums text-[var(--ink)]">
+              {formatInt(plan.actual_kcal)}
+              <span className="text-xs text-[var(--ink-muted)]"> / {formatInt(plan.target_kcal)}</span>
+            </p>
+          </div>
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--ink-muted)]">Karbo / serat</p>
+            <p className="text-lg font-medium font-mono tabular-nums text-[var(--ink)]">
+              {formatNumber(plan.actual_carbs_g, 0)}g
+              <span className="text-xs text-[var(--ink-muted)]"> / {formatNumber(plan.actual_fiber_g, 0)}g</span>
+            </p>
+          </div>
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--ink-muted)]">Natrium</p>
+            <p className="text-lg font-medium font-mono tabular-nums text-[var(--ink)]">
+              {formatInt(plan.actual_sodium_mg)}
+              <span className="text-xs text-[var(--ink-muted)]"> / ≤{formatInt(plan.max_sodium_mg)}</span>
+            </p>
+          </div>
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--ink-muted)]">Beban glikemik</p>
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-medium font-mono tabular-nums text-[var(--ink)]">
+                {formatNumber(plan.daily_glycemic.total_gl, 1)}
+              </span>
+              <Badge tone={giBadgeTone(plan.daily_glycemic.gl_category)}>
+                {plan.daily_glycemic.gl_category}
+              </Badge>
+            </div>
           </div>
         </div>
 
-        {/* Interactive Meal Slot Filter Tabs */}
-        <div className="no-print flex flex-wrap items-center gap-1.5">
+        {/* Clean Underline Slot Filter Tabs */}
+        <div className="no-print flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border)]">
           <button
             type="button"
             onClick={() => setActiveSlot("ALL")}
             className={cn(
-              "rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer min-h-[38px]",
+              "pb-2.5 text-sm border-b-[1.5px] -mb-px transition-colors cursor-pointer whitespace-nowrap",
               activeSlot === "ALL"
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]",
+                ? "border-[var(--ink)] text-[var(--ink)] font-medium"
+                : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]",
             )}
           >
-            Semua (5 Jadwal)
+            Semua jadwal
           </button>
           {plan.slots.map((slot) => {
             const active = activeSlot === slot.slot_name;
-            const slotDone = slot.items.every((i) => checkedItems[i.id]) && slot.items.length > 0;
             return (
               <button
                 key={slot.slot_name}
                 type="button"
                 onClick={() => setActiveSlot(slot.slot_name)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer min-h-[38px]",
+                  "pb-2.5 text-sm border-b-[1.5px] -mb-px transition-colors cursor-pointer whitespace-nowrap",
                   active
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]",
+                    ? "border-[var(--ink)] text-[var(--ink)] font-medium"
+                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]",
                 )}
               >
-                {slotDone && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                <span>{slot.slot_name}</span>
+                {slot.slot_name}
               </button>
             );
           })}
         </div>
 
-        {/* Meal Slot Cards */}
-        <div className="space-y-4">
+        {/* Open Hairline Meal Sections */}
+        <div className="space-y-10">
           {visibleSlots.map((slot) => (
-            <Surface key={slot.slot_name} className="overflow-hidden print-break-inside-avoid">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3.5 border-b border-[var(--border)] bg-[var(--surface-subtle)]/50">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-sm font-semibold text-[var(--ink)]">{slot.slot_name}</h2>
+            <section key={slot.slot_name} className="space-y-3 print-break-inside-avoid">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-2 border-b border-[var(--ink)]/20">
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <h2 className="font-serif text-xl font-normal text-[var(--ink)]">
+                    {slot.slot_name}
+                  </h2>
                   <Badge tone={giBadgeTone(slot.glycemic.gl_category)}>
-                    GL {formatNumber(slot.glycemic.total_gl, 1)} ({slot.glycemic.gl_category})
+                    GL {formatNumber(slot.glycemic.total_gl, 1)}
                   </Badge>
-                  <Badge tone="neutral">GI {formatNumber(slot.glycemic.weighted_gi, 0)}</Badge>
-                </div>
-                <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono tabular-nums text-[var(--ink-muted)] flex-wrap">
-                  <span>
-                    <strong className="text-[var(--ink)]">{formatInt(slot.actual_kcal)}</strong> /{" "}
-                    {formatInt(slot.target_kcal)} kkal
+                  <span className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+                    GI {formatNumber(slot.glycemic.weighted_gi, 0)}
                   </span>
-                  <span>KH {formatNumber(slot.carbs_g, 1)} g</span>
-                  <span>P {formatNumber(slot.protein_g, 1)} g</span>
-                  <span>Na {formatInt(slot.sodium_mg)} mg</span>
                 </div>
+                <p className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+                  {formatInt(slot.actual_kcal)} / {formatInt(slot.target_kcal)} kkal · KH{" "}
+                  {formatNumber(slot.carbs_g, 0)}g · Na {formatInt(slot.sodium_mg)}mg
+                </p>
               </div>
 
               <div className="divide-y divide-[var(--border)]">
@@ -378,82 +351,77 @@ export default function MealPlanPage() {
                   return (
                     <div
                       key={item.id}
-                      className={cn(
-                        "flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 transition-colors",
-                        eaten ? "bg-[var(--accent-soft)]/30" : "hover:bg-[var(--surface-subtle)]/40",
-                      )}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <button
                           type="button"
                           onClick={() => toggleItemChecked(item.id)}
-                          aria-label={eaten ? `Tandai ${item.food_name} belum dimakan` : `Tandai ${item.food_name} sudah dimakan`}
-                          className="no-print mt-0.5 text-[var(--accent)] hover:opacity-80 cursor-pointer shrink-0 min-h-[24px] min-w-[24px] flex items-center justify-center"
-                        >
-                          {eaten ? (
-                            <CheckCircle2 className="h-5 w-5" />
-                          ) : (
-                            <Circle className="h-5 w-5 text-[var(--ink-muted)]" />
+                          aria-label={
+                            eaten
+                              ? `Tandai ${item.food_name} belum dimakan`
+                              : `Tandai ${item.food_name} sudah dimakan`
+                          }
+                          className={cn(
+                            "no-print mt-0.5 h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer",
+                            eaten
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                              : "border-[var(--border)] hover:border-[var(--ink)]",
                           )}
+                        >
+                          {eaten && <Check className="h-3 w-3" />}
                         </button>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-baseline gap-2 flex-wrap">
                             <p
                               className={cn(
-                                "text-sm font-semibold",
-                                eaten
-                                  ? "line-through text-[var(--ink-muted)]"
-                                  : "text-[var(--ink)]",
+                                "text-sm font-medium",
+                                eaten ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]",
                               )}
                             >
                               {item.food_name}
                             </p>
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink-muted)] border border-[var(--border)]">
+                            <span className="text-xs text-[var(--ink-muted)]">
                               {DBMP_GROUP_LABELS[item.dbmp_group] || item.dbmp_group}
                             </span>
                           </div>
-                          <p className="text-xs text-[var(--ink)] font-mono tabular-nums">
-                            Porsi: <strong>{item.urt_label}</strong>
-                          </p>
-                          <p className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
-                            {formatInt(item.kcal)} kkal • KH {formatNumber(item.carbs_g, 1)}g • Serat{" "}
-                            {formatNumber(item.fiber_g, 1)}g • GI {formatInt(item.gi_value)} • GL{" "}
-                            {formatNumber(item.gl_value, 1)}
+                          <p className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+                            {item.urt_label} · {formatInt(item.kcal)} kkal · KH{" "}
+                            {formatNumber(item.carbs_g, 1)}g · GI {formatInt(item.gi_value)}
                           </p>
                         </div>
                       </div>
 
-                      <div className="no-print flex items-center justify-end sm:shrink-0 pl-8 sm:pl-0">
+                      <div className="no-print pl-8 sm:pl-0 shrink-0">
                         <button
                           type="button"
                           onClick={() => openSwapModal(item)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all duration-150 active:scale-[0.98] cursor-pointer min-h-[38px]"
+                          className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] underline underline-offset-4 decoration-[var(--border)] hover:decoration-[var(--ink)] transition-colors cursor-pointer"
                         >
-                          <ArrowLeftRight className="h-3.5 w-3.5" />
-                          <span>Tukar Makanan</span>
+                          Tukar
                         </button>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </Surface>
+            </section>
           ))}
         </div>
 
-        {/* Collapsible DBMP 8-Group Exchange Matrix */}
-        <Surface className="overflow-hidden print-break-inside-avoid">
+        {/* Collapsible DBMP Matrix */}
+        <section className="border-t border-[var(--border)] pt-6 print-break-inside-avoid">
           <button
             type="button"
             onClick={() => setShowDbmpMatrix((v) => !v)}
-            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[var(--surface-subtle)]/60 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between text-left py-1 cursor-pointer"
           >
             <div>
-              <h2 className="text-sm font-semibold text-[var(--ink)]">
-                Lihat Matriks Satuan Penukar DBMP (8 Golongan Kemenkes RI)
+              <h2 className="text-sm font-medium text-[var(--ink)]">
+                Matriks satuan penukar DBMP (8 golongan)
               </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Rincian teknis jumlah satuan penukar (P) untuk evaluasi ahli gizi atau mahasiswa gizi.
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                Rincian teknis Kemenkes RI untuk evaluasi ahli gizi
               </p>
             </div>
             {showDbmpMatrix ? (
@@ -464,13 +432,13 @@ export default function MealPlanPage() {
           </button>
 
           {showDbmpMatrix && (
-            <div className="border-t border-[var(--border)] overflow-x-auto">
+            <div className="mt-4 overflow-x-auto border-t border-[var(--border)]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--surface-subtle)] text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <thead className="text-[var(--ink-muted)] border-b border-[var(--border)]">
                   <tr>
-                    <th className="py-2.5 px-4 font-medium">Waktu Makan</th>
+                    <th className="py-2.5 pr-4 font-medium">Waktu</th>
                     {DBMP_COLUMNS.map((col) => (
-                      <th key={col} className="py-2.5 px-3 font-medium text-right">
+                      <th key={col} className="py-2.5 px-2.5 font-medium text-right">
                         {col}
                       </th>
                     ))}
@@ -479,9 +447,9 @@ export default function MealPlanPage() {
                 <tbody className="divide-y divide-[var(--border)]">
                   {plan.slots.map((slot) => (
                     <tr key={slot.slot_name}>
-                      <td className="py-2.5 px-4 font-medium text-[var(--ink)]">{slot.slot_name}</td>
+                      <td className="py-2.5 pr-4 font-medium text-[var(--ink)]">{slot.slot_name}</td>
                       {DBMP_COLUMNS.map((col) => (
-                        <td key={col} className="py-2.5 px-3 font-mono tabular-nums text-right">
+                        <td key={col} className="py-2.5 px-2.5 font-mono tabular-nums text-right">
                           {slot.dbmp_summary[col]
                             ? `${formatNumber(slot.dbmp_summary[col], 1)}P`
                             : "—"}
@@ -489,12 +457,12 @@ export default function MealPlanPage() {
                       ))}
                     </tr>
                   ))}
-                  <tr className="bg-[var(--surface-subtle)]/70 font-semibold">
-                    <td className="py-2.5 px-4 text-[var(--ink)]">Total Menu Aktual</td>
+                  <tr className="font-medium">
+                    <td className="py-2.5 pr-4 text-[var(--ink)]">Total</td>
                     {DBMP_COLUMNS.map((col) => (
                       <td
                         key={col}
-                        className="py-2.5 px-3 font-mono tabular-nums text-right text-[var(--accent)]"
+                        className="py-2.5 px-2.5 font-mono tabular-nums text-right text-[var(--accent)]"
                       >
                         {formatNumber(plan.daily_dbmp_summary[col] || 0, 1)}P
                       </td>
@@ -504,53 +472,44 @@ export default function MealPlanPage() {
               </table>
             </div>
           )}
-        </Surface>
+        </section>
       </div>
 
-      {/* 1-Click Food Swapper Modal */}
+      {/* Swapper Dialog */}
       <Dialog
         open={swapTarget !== null}
         onClose={() => setSwapTarget(null)}
-        title={swapTarget ? `Pilih Pengganti untuk ${swapTarget.food_name}` : "Tukar Menu"}
+        title={swapTarget ? `Ganti ${swapTarget.food_name}` : "Tukar Menu"}
         subtitle={
           swapTarget
-            ? `Kelompok ${DBMP_GROUP_LABELS[swapTarget.dbmp_group] || swapTarget.dbmp_group} • Saat ini ${swapTarget.urt_label} (${formatInt(swapTarget.kcal)} kkal, GL ${formatNumber(swapTarget.gl_value, 1)})`
+            ? `${DBMP_GROUP_LABELS[swapTarget.dbmp_group] || swapTarget.dbmp_group} · ${swapTarget.urt_label} (${formatInt(swapTarget.kcal)} kkal)`
             : undefined
         }
       >
         {loadingCandidates ? (
           <div className="py-8 flex justify-center">
-            <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[var(--ink-muted)]" />
           </div>
         ) : candidates.length === 0 ? (
           <p className="text-sm text-[var(--ink-muted)] py-4">
-            Tidak ada bahan makanan alternatif lain dalam kelompok penukar yang sama untuk pantangan dan jadwal makan ini.
+            Tidak ada bahan makanan alternatif lain yang sesuai pantangan untuk slot ini.
           </p>
         ) : (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[var(--border)]">
             {candidates.map((cand) => (
               <div
                 key={cand.food_id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3.5 hover:bg-[var(--surface-subtle)]/50"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5"
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-semibold text-[var(--ink)]">{cand.name}</p>
-                    {cand.safe_for_profile ? (
-                      <Badge tone="ok">Sesuai Profil</Badge>
-                    ) : (
-                      <Badge tone="danger">Melebihi batas natrium/protein</Badge>
-                    )}
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <p className="text-sm font-medium text-[var(--ink)]">{cand.name}</p>
+                    <Badge tone={cand.safe_for_profile ? "ok" : "danger"}>
+                      {cand.safe_for_profile ? "Sesuai profil" : "Melebihi batas"}
+                    </Badge>
                   </div>
                   <p className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
-                    {cand.urt_label} • {formatInt(cand.kcal)} kkal • KH {formatNumber(cand.carbs_g, 1)}g • GI{" "}
-                    {formatInt(cand.gi_value)} • GL {formatNumber(cand.gl_value, 1)}
-                  </p>
-                  <p className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
-                    Selisih: {cand.delta_kcal >= 0 ? "+" : ""}
-                    {formatInt(cand.delta_kcal)} kkal | GL {cand.delta_gl >= 0 ? "+" : ""}
-                    {formatNumber(cand.delta_gl, 1)} | Garam {cand.delta_sodium_mg >= 0 ? "+" : ""}
-                    {formatInt(cand.delta_sodium_mg)} mg
+                    {cand.urt_label} · {formatInt(cand.kcal)} kkal · GL {formatNumber(cand.gl_value, 1)}
                   </p>
                 </div>
 
@@ -560,7 +519,7 @@ export default function MealPlanPage() {
                   onClick={() => handleApplySwap(cand)}
                   className="shrink-0"
                 >
-                  Pilih Ini
+                  Pilih
                 </Button>
               </div>
             ))}
